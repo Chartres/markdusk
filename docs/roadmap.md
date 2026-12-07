@@ -2,7 +2,7 @@
 
 This doc is the bridge from research → ship. It pulls the P0 list from
 [gap-analysis.md](./gap-analysis.md), maps each item to the persona/JTBD it
-serves (from [personas.md](./personas.md)), and orders the work into
+serves (from [PERSONAS.md](./PERSONAS.md)), and orders the work into
 milestones that minimize wasted churn.
 
 Last updated: 2026-06-07.
@@ -150,7 +150,7 @@ PRs that re-introduce these can be closed quickly:
 
 When a milestone item lands, change its **Status** to `done` and add the
 commit SHA. When research shifts (a forum thread reveals a new pain), update
-[personas.md](./personas.md) and re-derive the affected item here.
+[PERSONAS.md](./PERSONAS.md) and re-derive the affected item here.
 
 If we keep ourselves honest, the roadmap shortens every week. If items keep
 appearing, the principles aren't biting.
