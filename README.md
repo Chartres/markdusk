@@ -43,7 +43,7 @@ no daily-notes ritual, no canvas. It's not a knowledge base. It's not a
 publishing CMS. It's not real-time collaborative. It's not cross-platform yet
 (Mac-only on purpose). It's not AI-first — no inline ghost-text completions.
 
-See [`docs/personas.md`](docs/personas.md) for who it's for and
+See [`docs/PERSONAS.md`](docs/PERSONAS.md) for who it's for and
 [`docs/roadmap.md`](docs/roadmap.md) for what's next.
 
 ## Install
