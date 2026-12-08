@@ -75,8 +75,23 @@ View → Theme.
   step; the Sam persona in the roadmap is judged on the first five minutes, and a choice sheet
   is a setup step.
 
+Pavol's own words of 10 Jun point here: he asked for a "poetic and herbal Art Nouveau" twist,
+and Verdure is the theme built from them.
+
 Committing the working tree's source to this repository is hygiene, not a signature question;
 it is listed here because both proposals depend on it.
+
+### Considered and dropped, one line each
+
+- Words cut as well as added ("+412 −130 today", after Pascal's apology for a long letter,
+  *Lettres provinciales* XVI, 1656): it honours editing, but two numbers in a status bar start a
+  dashboard; B can grow into it if a writer asks.
+- A theme that turns at dusk: macOS Auto appearance does this already, and Markdusk follows the
+  system.
+- A colophon at the end of every export: it puts the product's name into the writer's document.
+- A commonplace-book index of headwords (Locke, 1706): a knowledge-management method, which the
+  Refused list rules out.
+- A herbarium label for front matter: a second ornament where the pill already carries the vine.
 
 ## Visual signature
 
@@ -94,7 +109,10 @@ Constitution articles that bind it: VI, VIII.
   remains when anyone can generate an editor is the native, offline surface and a look that is
   his (product record, `remains`).
 - VIII: The landing page promises open source and lists features whose source is not public
-  yet. Pushing that source closes the gap; until then the page claims more than the repo shows.
+  yet. Pushing that source closes the gap; until then the page claims more than the repo shows. The README's "autosave per file" is a
+  second promise: `FOUNDER-CASES.md` rows 11 and 12 (a tab closed within 800 ms, a file changed
+  on disk) lose words today. Keeping the writer's words is a correctness fix, not a signature
+  question.
 
 ## Decision log
 
@@ -103,4 +121,5 @@ Constitution articles that bind it: VI, VIII.
 | 2026-05-01 | (his own principles) | No plugins, no cloud, no login, Mac-only | `docs/gap-analysis.md` §5, design spec |
 | 2026-06-10 | (his own ask) | Parity with the fast editors, plus his "poetic and herbal Art Nouveau" twist: the Verdure theme | vault memory `markdusk/pavol-signature-aesthetic.md` |
 | 2026-10-25 | soft-launch gate | Kill to maintain (parked, not archived) | product record |
+| 2026-12-08 | the drafted file | "founder cases and signatures look ok"; refine through divergence, taste, precedents and the constitution, then merge | Proposals stay proposed; the dropped list and the autosave gap added in that pass |
 | open | proposals 1 and 2, and review of the live moves | not yet reviewed | this draft |
