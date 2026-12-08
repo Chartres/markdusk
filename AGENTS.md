@@ -2,7 +2,8 @@
 
 The build/test/release contract for this repo. Keep every command copy-pasteable and current.
 Taste rules for every flywheel product: `flywheel/docs/standards/taste.md`. Who it is for:
-`docs/PERSONAS.md`; what is next: `docs/roadmap.md`.
+`docs/PERSONAS.md`; what is next: `docs/roadmap.md`;
+real cases every sweep and release checks: `FOUNDER-CASES.md`.
 
 > One-liner: A Mac-native markdown editor. Tauri shell, Rust core, Svelte UI, CodeMirror 6.
 > Stack: Rust workspace (`crates/`) + Svelte/Vite (`src/`) + Tauri, pnpm · Portfolio record: `flywheel/data/products/markdusk.json`
