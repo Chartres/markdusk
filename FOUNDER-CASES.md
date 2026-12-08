@@ -1,6 +1,6 @@
 # Founder cases
 
-Real situations from the repo's history, each with a known right answer. Every sweep and release candidate checks them in the installed app; rows 1, 5, 6, 8, 9 and 10 also have tests. Drafted 2026-12-08 from commits; none is confirmed yet, and a row becomes binding when Pavol marks it confirmed.
+Real situations from the repo's history, each with a known right answer. Every sweep and release candidate checks them in the installed app; rows 1, 5, 6, 8, 9, 10 and 13 also have tests. Rows 11 and 12 fail today and are kept as the bar to meet. Drafted 2026-12-08 from commits and the design spec; none is confirmed yet, and a row becomes binding when Pavol marks it confirmed.
 
 | # | Situation | Known right answer | Source | Confirmed |
 |---|---|---|---|---|
@@ -14,5 +14,8 @@ Real situations from the repo's history, each with a known right answer. Every s
 | 8 | `# Hello` on a line the cursor is not on. | It reads "Hello", without the `#` and without a leading space. | commit bae4aeb; src/lib/editor/live-preview.test.ts "hides the '# ' marker on an inactive heading line" | no |
 | 9 | Cold open of a `.md` file on the Mac mini, release build. | A window appears within 1500 ms. Measured 667 ms when the budget was set. | commit 2f25c54; tests/persona/cold-open-bench.test.ts | no |
 | 10 | Typing `--`, `...` or straight quotes. | Smart punctuation is off by default, so the text stays as typed. When it is on, text inside a fenced code block still stays as typed. | commit 2f25c54; src/lib/editor/smart-punctuation.test.ts | no |
+| 11 | The writer types a sentence and closes the tab with ⌘W within a second, before the 800 ms autosave; or closes an untitled tab that has text. | The words are not lost: ⌘W on a dirty tab prompts before it closes. Today `tabs.close` clears the pending save without writing it and closes without asking, in this repo and in the June tree on the mini. | design spec `docs/superpowers/specs/2026-05-01-markdusk-design.md` (Data flow, "⌘W → if dirty: prompt"); `src/lib/stores/tabs.svelte.ts` `close` | no |
+| 12 | A file open in Markdusk changes on disk: a `git pull`, or an edit in another editor (Diego, Sam). | Clean tab: it reloads quietly. Dirty tab: a reload dialog shows the difference. Today there is no watcher, so the next autosave writes the older text over the newer file. | design spec, Data flow ("file change on disk → notify watcher"); no `notify` or `file_changed` in `src/` or `crates/` | no |
+| 13 | A file is opened, the cursor walks every line (headings, bold, links, code, tables), and the tab is closed without typing. | The bytes on disk are the bytes that were there: live preview is decoration only, unchanged contents do not mark the tab dirty, and a clean tab is not saved. | the owner's principle "decoration-only editing" (vault memory `markdusk-project.md`, Hard principles; Refused in `docs/SIGNATURE.md`); `tabs.svelte.ts` `update` returns on equal contents; `crates/markdusk-core/src/document.rs` test `update_with_same_contents_leaves_clean` | no |
 
 Left out: work from June 2026 that is not in git yet (wikilinks, table tools, the Verdure theme, the 1 MB large-file gate) has no rows until it is committed.
