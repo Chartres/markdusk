@@ -161,6 +161,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
                 .build(app)?,
         )
         .item(&focus_dim_submenu)
+        .item(&MenuItemBuilder::with_id("view:words-ledger", "Words per Day…").build(app)?)
         .separator()
         .item(
             &MenuItemBuilder::with_id("view:toggle-line-numbers", "Toggle Line Numbers")

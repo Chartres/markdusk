@@ -19,6 +19,7 @@ opens the file.
 - **Jump to heading** (⌘⇧G).
 - **Recent files** that survive restart, plus tab-session restore on launch.
 - **Focus mode** (⌘⇧F) with iA-style paragraph dim and typewriter scroll.
+- **Today's words** — the status bar shows "+412 today": words added to this file since its first open today. View → Words per Day… lists the last 30 days, kept on this Mac only.
 - **Smart punctuation** — curly quotes, en/em-dashes, ellipsis. Off by default.
 - **Bracket auto-pair** and **smart list continuation**.
 - **Find & Replace** with regex.

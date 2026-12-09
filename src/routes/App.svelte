@@ -34,6 +34,8 @@
   import LeftRail from "$lib/components/LeftRail.svelte";
   import OutlinePanel from "$lib/components/OutlinePanel.svelte";
   import StatusBar from "$lib/components/StatusBar.svelte";
+  import WordsLedger from "$lib/components/WordsLedger.svelte";
+  import { dayKey, observe, loadWords, saveWords, ledgerRows } from "$lib/stores/words";
   import CommandPalette from "$lib/components/CommandPalette.svelte";
   import StickyHeading from "$lib/components/StickyHeading.svelte";
   import type { FileNode } from "$lib/ipc/types.gen";
@@ -183,6 +185,18 @@
   let activeCharCount = $derived(tabs.active.contents.length);
   let activeReadingMin = $derived(Math.max(1, Math.round(activeWordCount / 220)));
 
+  // Today's words: plain variable, not $state, so the effect does not re-run on its own write.
+  let words = loadWords();
+  let todayAdded = $state(0);
+  let ledger = $state<{ day: string; words: number }[] | null>(null);
+  const openLedger = () => (ledger = ledgerRows(words.ledger));
+  $effect(() => {
+    const key = tabs.active.path ?? tabs.active.id;
+    words = observe(words, key, activeWordCount, dayKey(new Date()));
+    saveWords(words);
+    todayAdded = words.added[key];
+  });
+
   $effect(() => {
     const text = tabs.active.contents;
     void outline.refresh(text);
@@ -312,6 +326,9 @@
           break;
         case "view:focus":
           focusMode = !focusMode;
+          break;
+        case "view:words-ledger":
+          openLedger();
           break;
         case "theme:smoke":
           applyTheme("smoke");
@@ -587,6 +604,12 @@
       },
     },
     {
+      id: "view:words-ledger",
+      label: "View: Words per Day…",
+      keywords: ["ledger", "count", "today", "history"],
+      onRun: openLedger,
+    },
+    {
       id: "view:jump-heading",
       label: "View: Jump to Heading…",
       hint: "⌘⇧G",
@@ -840,6 +863,7 @@
         wordCount={activeWordCount}
         charCount={activeCharCount}
         readingMin={activeReadingMin}
+        {todayAdded}
       />
     {/if}
   </main>
@@ -850,6 +874,10 @@
     </aside>
   {/if}
 </div>
+
+{#if ledger}
+  <WordsLedger rows={ledger} onClose={() => (ledger = null)} />
+{/if}
 
 <CommandPalette
   open={paletteMode !== "none"}
