@@ -43,7 +43,7 @@ tree.
 | Focus mode | Paragraph dim and typewriter scroll (2f25c54, 4bb4be5) | iA Writer, named in `gap-analysis.md` | none | live, pending review |
 | It opens the file | No account, no cloud, no plugins; a double-click in Finder opens the `.md` (README) | Gruber | none | live, pending review |
 | Verdure | A third theme, the herbal Art Nouveau palette; in the released app, not in this repo | Grasset | none | live in v0.1.0, pending review |
-| Today's words | See proposal 1 | Trollope | none | proposed |
+| Today's words | "+412 today" in the status bar and a 30-day Words per Day panel (`src/lib/stores/words.ts`); option C | Trollope | none | built 9 Dec 2026 |
 | Verdure as the default | See proposal 2 | Grasset | none | proposed |
 
 ### Proposal 1: Today's words
@@ -122,4 +122,5 @@ Constitution articles that bind it: VI, VIII.
 | 2026-06-10 | (his own ask) | Parity with the fast editors, plus his "poetic and herbal Art Nouveau" twist: the Verdure theme | vault memory `markdusk/pavol-signature-aesthetic.md` |
 | 2026-10-25 | soft-launch gate | Kill to maintain (parked, not archived) | product record |
 | 2026-12-08 | the drafted file | "founder cases and signatures look ok"; refine through divergence, taste, precedents and the constitution, then merge | Proposals stay proposed; the dropped list and the autosave gap added in that pass |
-| open | proposals 1 and 2, and review of the live moves | not yet reviewed | this draft |
+| 2026-12-09 | proposal 1 (card 16) | "That, plus a 30-day words ledger": option C | Per-day numbers only, no streak |
+| open | proposal 2, and review of the live moves | not yet reviewed | this draft |
