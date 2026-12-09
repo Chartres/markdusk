@@ -55,16 +55,29 @@
   a { color: var(--olive); }
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
 
-  /* hero */
+  /* hero: the 28 Jun Art Nouveau image sits behind the title; its empty left side holds the words */
   .hero {
     text-align: center;
-    padding: 88px 24px 56px;
-    /* AI hero.png if present, else a soft cream→dusk gradient */
-    background:
-      linear-gradient(180deg, rgba(239,236,219,0.4) 0%, rgba(239,236,219,0.92) 78%, var(--paper) 100%),
-      image-set(url("hero.png") 1x) center / cover no-repeat,
-      radial-gradient(120% 80% at 70% 120%, rgba(31,36,26,0.10), transparent 60%);
+    padding: 0 24px 56px;
     background-color: var(--paper);
+  }
+  .title {
+    margin: 0 -24px;
+    padding: 88px 24px 72px;
+    background:
+      linear-gradient(180deg, transparent 70%, var(--paper) 100%),
+      url("hero.jpg") right center / cover no-repeat;
+  }
+  .title-inner { max-width: 960px; margin: 0 auto; text-align: left; }
+  .title-inner > * { max-width: 470px; }
+  .title .sub { margin: 14px 0 30px; }
+  @media (max-width: 640px) {
+    .title {
+      padding: 56px 24px 64px;
+      background:
+        linear-gradient(180deg, rgba(239,236,219,0.25) 0%, rgba(239,236,219,0.25) 70%, var(--paper) 100%),
+        url("hero.jpg") 25% bottom / cover no-repeat;
+    }
   }
   .fleuron { color: var(--olive); font-size: 30px; line-height: 1; opacity: 0.8; }
   h1 {
@@ -133,13 +146,15 @@
 <body>
 
 <header class="hero">
-  <div class="fleuron">&#10087;</div>
-  <h1>Markdusk</h1>
-  <p class="tagline">a Mac-native markdown editor</p>
-  <p class="sub">It just opens the file. No account, no cloud, no plugins, no
-  knowledge-management religion — fast and native, the way TextEdit should have been.</p>
-  <a class="cta" href="https://github.com/Chartres/markdusk/releases/latest">Download for macOS</a>
-  <span class="cta-note">Free &amp; open-source · signed &amp; notarized · macOS 12+ · Apple&nbsp;Silicon and Intel</span>
+  <div class="title"><div class="title-inner">
+    <div class="fleuron">&#10087;</div>
+    <h1>Markdusk</h1>
+    <p class="tagline">a Mac-native markdown editor</p>
+    <p class="sub">It just opens the file. No account, no cloud, no plugins, no
+    knowledge-management religion — fast and native, the way TextEdit should have been.</p>
+    <a class="cta" href="https://github.com/Chartres/markdusk/releases/latest">Download for macOS</a>
+    <span class="cta-note">Free &amp; open-source · signed &amp; notarized · macOS 12+ · Apple&nbsp;Silicon and Intel</span>
+  </div></div>
 
   <div class="shot">
     <img src="screenshot-editor.png" alt="The Markdusk editor showing soft-WYSIWYG markdown in the Smoke theme" width="880">
