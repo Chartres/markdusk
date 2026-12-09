@@ -20,7 +20,7 @@
     exportDocx,
     renderHtmlForClipboard,
   } from "$lib/ipc/commands";
-  import { createTabsStore } from "$lib/stores/tabs.svelte";
+  import { createTabsStore, changedLines, type Tab } from "$lib/stores/tabs.svelte";
   import { createWorkspaceStore } from "$lib/stores/workspace.svelte";
   import { createOutlineStore } from "$lib/stores/outline.svelte";
   import { createRecentsStore } from "$lib/stores/recents.svelte";
@@ -37,7 +37,44 @@
   import { applyTheme, applyAppearance } from "$lib/theme/theme";
 
   let container: HTMLDivElement;
-  const tabs = createTabsStore({ saver: saveFile });
+  const fileName = (t: Tab) => t.path?.split("/").pop() ?? "Untitled";
+  const clip = (lines: string[]) => lines.map((l) => "  " + (l.length > 80 ? l.slice(0, 79) + "…" : l)).join("\n");
+  const tabs = createTabsStore({
+    saver: saveFile,
+    reader: async (p) => (await openFile(p)).contents,
+    async confirmClose(t) {
+      const { message } = await import("@tauri-apps/plugin-dialog");
+      const r = await message("Your changes will be lost if you don't save them.", {
+        title: `Do you want to save the changes you made to “${fileName(t)}”?`,
+        kind: "warning",
+        buttons: { yes: "Save", no: "Don't Save", cancel: "Cancel" },
+      });
+      return r === "Save" ? "save" : r === "Don't Save" ? "discard" : "cancel";
+    },
+    async resolveConflict(t, disk) {
+      const { message } = await import("@tauri-apps/plugin-dialog");
+      const d = changedLines(disk, t.contents);
+      const r = await message(
+        `Another app changed this file after Markdusk opened it, and you have edits that are not saved.\n\nFrom line ${d.line}, on disk:\n${clip(d.a)}\n\nYours:\n${clip(d.b)}`,
+        {
+          title: `“${fileName(t)}” changed on disk`,
+          kind: "warning",
+          buttons: { yes: "Save Mine As…", no: "Reload from Disk", cancel: "Keep Mine" },
+        },
+      );
+      return r === "Save Mine As…" ? "save-as" : r === "Reload from Disk" ? "reload" : r === "Keep Mine" ? "keep" : "cancel";
+    },
+    async pickSavePath(t) {
+      const { save } = await import("@tauri-apps/plugin-dialog");
+      return await save({
+        defaultPath: t.path ?? "Untitled.md",
+        filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
+      });
+    },
+    onReloaded(id) {
+      if (id === tabs.activeId) syncEditor(tabs.active.contents);
+    },
+  });
   const workspace = createWorkspaceStore();
   const outline = createOutlineStore();
   const recents = createRecentsStore();
@@ -109,8 +146,8 @@
     persistSession();
   }
 
-  function closeTab(id: string) {
-    tabs.close(id);
+  async function closeTab(id: string) {
+    await tabs.close(id);
     syncEditor(tabs.active.contents);
     persistSession();
   }
@@ -253,6 +290,9 @@
           break;
         case "file:open-folder":
           await openFolderDialog();
+          break;
+        case "file:close-tab":
+          await closeTab(tabs.activeId);
           break;
         case "view:toggle-left":
           leftOpen = !leftOpen;
@@ -429,8 +469,11 @@
       }
     };
     document.addEventListener("keydown", onKey);
+    const onFocus = () => void tabs.checkDisk();
+    window.addEventListener("focus", onFocus);
 
     return () => {
+      window.removeEventListener("focus", onFocus);
       void unlistenOpen.then((u) => u());
       void unlistenMenu.then((u) => u());
       view?.scrollDOM.removeEventListener("scroll", onScroll);

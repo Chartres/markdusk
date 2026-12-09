@@ -10,3 +10,4 @@ src-tauri/target/
 crates/markdusk-app/gen/schemas/
 # xcodegen-generated Xcode project for the Quick Look extension
 qlextension/MarkduskQL.xcodeproj/
+.tmp/

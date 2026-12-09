@@ -1,10 +1,15 @@
 type Saver = (path: string, contents: string) => Promise<void>;
 
+export type CloseChoice = "save" | "discard" | "cancel";
+export type ConflictChoice = "reload" | "keep" | "save-as" | "cancel";
+
 export interface Tab {
   id: string;
   path: string | null;
   contents: string;
   dirty: boolean;
+  /** The file's text when this tab last loaded or saved it. Disk text that differs was changed by someone else. */
+  base: string;
 }
 
 export interface TabsStore {
@@ -14,45 +19,113 @@ export interface TabsStore {
   openNew(): string;
   loadFile(path: string, contents: string): string;
   setActive(id: string): void;
-  close(id: string): void;
+  close(id: string): Promise<void>;
   update(next: string): void;
   saveActiveNow(): Promise<void>;
+  checkDisk(): Promise<void>;
 }
 
 interface Deps {
   saver: Saver;
   debounceMs?: number;
+  /** Reads the file on disk. When given, a save first checks that nobody else changed the file. */
+  reader?: (path: string) => Promise<string>;
+  /** Asked before a dirty tab closes. Without it, a dirty tab stays open. */
+  confirmClose?: (tab: Tab) => Promise<CloseChoice>;
+  /** Asked when the file changed on disk and the tab has unsaved edits. Without it, nothing is written. */
+  resolveConflict?: (tab: Tab, disk: string) => Promise<ConflictChoice>;
+  /** Asks where to save a tab (untitled, or "Save Mine As…"). Null means the writer cancelled. */
+  pickSavePath?: (tab: Tab) => Promise<string | null>;
+  /** Called after a tab's text was replaced from disk, so the editor can show it. */
+  onReloaded?: (id: string) => void;
+}
+
+/**
+ * The changed stretch between two texts: the lines left after dropping the shared
+ * start and end, from 1-based line `line`. Enough for a dialog to show what differs.
+ */
+export function changedLines(a: string, b: string, max = 6) {
+  const x = a.split("\n");
+  const y = b.split("\n");
+  let head = 0;
+  while (head < x.length && head < y.length && x[head] === y[head]) head++;
+  let tail = 0;
+  while (
+    tail < x.length - head &&
+    tail < y.length - head &&
+    x[x.length - 1 - tail] === y[y.length - 1 - tail]
+  )
+    tail++;
+  return {
+    line: head + 1,
+    a: x.slice(head, x.length - tail).slice(0, max),
+    b: y.slice(head, y.length - tail).slice(0, max),
+  };
 }
 
 let nextId = 1;
 const newId = () => `tab-${nextId++}`;
+const untitled = (): Tab => ({ id: newId(), path: null, contents: "", dirty: false, base: "" });
 
 export function createTabsStore(deps: Deps): TabsStore {
   const debounceMs = deps.debounceMs ?? 800;
-  const initial: Tab = { id: newId(), path: null, contents: "", dirty: false };
+  const initial = untitled();
   let list = $state<Tab[]>([initial]);
   let activeId = $state(initial.id);
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
   const indexOf = (id: string) => list.findIndex((t) => t.id === id);
-
-  const flush = async (id: string) => {
-    const t = timers.get(id);
-    if (t) {
-      clearTimeout(t);
-      timers.delete(id);
-    }
+  const find = (id: string): Tab | undefined => list[indexOf(id)];
+  const patch = (id: string, fields: Partial<Tab>) => {
     const i = indexOf(id);
-    if (i < 0) return;
-    const tab = list[i];
-    if (!tab.path || !tab.dirty) return;
-    await deps.saver(tab.path, tab.contents);
-    list[i] = { ...tab, dirty: false };
+    if (i >= 0) list[i] = { ...list[i], ...fields };
+  };
+  const clearTimer = (id: string) => {
+    const t = timers.get(id);
+    if (t) clearTimeout(t);
+    timers.delete(id);
+  };
+  const reloaded = (id: string, disk: string) => {
+    patch(id, { contents: disk, base: disk, dirty: false });
+    deps.onReloaded?.(id);
+  };
+
+  /** Writes a dirty tab. Returns true when nothing unsaved is left, false when the words stay only in the tab. */
+  const flush = async (id: string, saveAs?: string): Promise<boolean> => {
+    clearTimer(id);
+    const tab = find(id);
+    if (!tab?.dirty) return true;
+    const path = saveAs ?? tab.path;
+    if (!path) return false;
+    if (!saveAs && deps.reader) {
+      let disk: string | null = null;
+      try {
+        disk = await deps.reader(path);
+      } catch {
+        // ponytail: unreadable (deleted, moved) → the write below recreates it, as before
+      }
+      if (disk !== null && disk !== tab.base) {
+        const choice = (await deps.resolveConflict?.(find(id) ?? tab, disk)) ?? "cancel";
+        if (choice === "reload") {
+          reloaded(id, disk);
+          return true;
+        }
+        if (choice === "save-as") {
+          const target = await deps.pickSavePath?.(find(id) ?? tab);
+          return target ? flush(id, target) : false;
+        }
+        if (choice !== "keep") return false;
+      }
+    }
+    const contents = (find(id) ?? tab).contents;
+    await deps.saver(path, contents);
+    const now = find(id);
+    if (now) patch(id, { path, base: contents, dirty: now.contents !== contents });
+    return true;
   };
 
   const scheduleFlush = (id: string) => {
-    const existing = timers.get(id);
-    if (existing) clearTimeout(existing);
+    clearTimer(id);
     timers.set(
       id,
       setTimeout(() => {
@@ -72,7 +145,7 @@ export function createTabsStore(deps: Deps): TabsStore {
       return list[indexOf(activeId)] ?? list[0];
     },
     openNew() {
-      const tab: Tab = { id: newId(), path: null, contents: "", dirty: false };
+      const tab = untitled();
       list = [...list, tab];
       activeId = tab.id;
       return tab.id;
@@ -80,11 +153,11 @@ export function createTabsStore(deps: Deps): TabsStore {
     loadFile(path, contents) {
       const existing = list.findIndex((t) => t.path === path);
       if (existing >= 0) {
-        list[existing] = { ...list[existing], contents, dirty: false };
+        list[existing] = { ...list[existing], contents, base: contents, dirty: false };
         activeId = list[existing].id;
         return list[existing].id;
       }
-      const tab: Tab = { id: newId(), path, contents, dirty: false };
+      const tab: Tab = { id: newId(), path, contents, dirty: false, base: contents };
       const activeIdx = indexOf(activeId);
       const activeTab = activeIdx >= 0 ? list[activeIdx] : null;
       if (
@@ -103,16 +176,24 @@ export function createTabsStore(deps: Deps): TabsStore {
     setActive(id) {
       if (indexOf(id) >= 0) activeId = id;
     },
-    close(id) {
+    async close(id) {
+      const tab = find(id);
+      if (!tab) return;
+      // Design spec, Data flow: "⌘W → if dirty: prompt → close Tab → if last: new untitled".
+      if (tab.dirty) {
+        const choice = (await deps.confirmClose?.(tab)) ?? "cancel";
+        if (choice === "cancel") return;
+        if (choice === "save") {
+          const target = tab.path ? undefined : await deps.pickSavePath?.(tab);
+          if (!tab.path && !target) return;
+          if (!(await flush(id, target ?? undefined))) return;
+        }
+      }
       const i = indexOf(id);
       if (i < 0) return;
+      clearTimer(id);
       list = list.filter((t) => t.id !== id);
-      const existingTimer = timers.get(id);
-      if (existingTimer) clearTimeout(existingTimer);
-      timers.delete(id);
-      if (list.length === 0) {
-        list = [{ id: newId(), path: null, contents: "", dirty: false }];
-      }
+      if (list.length === 0) list = [untitled()];
       if (activeId === id) {
         activeId = list[Math.min(i, list.length - 1)].id;
       }
@@ -125,8 +206,27 @@ export function createTabsStore(deps: Deps): TabsStore {
       list[i] = { ...tab, contents: next, dirty: true };
       scheduleFlush(tab.id);
     },
-    saveActiveNow() {
-      return flush(activeId);
+    async saveActiveNow() {
+      await flush(activeId);
+    },
+    // Design spec: "file change on disk → if not dirty: silent reload; if dirty: reload dialog".
+    // ponytail: checked when the window gets focus, not by a notify watcher; a dirty tab
+    // gets its dialog from the autosave check above. Add a watcher if changes made while
+    // Markdusk is frontmost need to show up live.
+    async checkDisk() {
+      if (!deps.reader) return;
+      for (const tab of list) {
+        if (!tab.path || tab.dirty) continue;
+        let disk: string;
+        try {
+          disk = await deps.reader(tab.path);
+        } catch {
+          continue;
+        }
+        const now = find(tab.id);
+        // Only if nothing was typed or saved while we read.
+        if (now && !now.dirty && now.base === tab.base && disk !== now.base) reloaded(tab.id, disk);
+      }
     },
   };
 }
