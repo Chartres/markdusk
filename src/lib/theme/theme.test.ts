@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { applyAppearance, applyTheme } from "./theme";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { applyAppearance, applyTheme, savedTheme, saveTheme } from "./theme";
 
 describe("applyAppearance", () => {
   it("sets data-appearance to 'light' when explicitly light", () => {
@@ -28,5 +28,30 @@ describe("applyTheme", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("verdure");
     applyTheme("smoke");
     expect(document.documentElement.getAttribute("data-theme")).toBe("smoke");
+  });
+});
+
+describe("theme choice (asked once on first launch)", () => {
+  // Node 25+ shadows jsdom's localStorage with its own, which is undefined without a file.
+  beforeEach(() => {
+    const m = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+    });
+  });
+
+  it("has no saved theme on first launch, so the picker shows", () => {
+    expect(savedTheme()).toBeNull();
+  });
+
+  it("remembers the picked theme", () => {
+    saveTheme("verdure");
+    expect(savedTheme()).toBe("verdure");
+  });
+
+  it("treats an unknown stored value as not chosen", () => {
+    localStorage.setItem("markdusk.theme.v1", "neon");
+    expect(savedTheme()).toBeNull();
   });
 });

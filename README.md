@@ -25,7 +25,7 @@ opens the file.
 - **Find & Replace** with regex.
 - **Spell-check** toggle.
 - **Vim mode** toggle.
-- **Themes** — Smoke (sage), Amber (paper), and Verdure (herbal Art Nouveau: chamomile cream, absinthe olive, a fleuron here and there), each with light/dark/system appearance.
+- **Themes** — Smoke (sage), Amber (paper), and Verdure (herbal Art Nouveau: chamomile cream, absinthe olive, a fleuron here and there), each with light/dark/system appearance. The first launch shows the three side by side and asks once; View → Theme changes it later.
 - **Wikilinks** — `[[file]]` autocompletes from the workspace, Cmd+click jumps to the note; `[[target|label]]` aliases render as the label.
 - **Front matter** — leading YAML collapses to a quiet pill; click to edit, and the bytes are never touched.
 - **Inline KaTeX** math and **Mermaid** diagrams in the editing buffer.
