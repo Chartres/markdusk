@@ -33,6 +33,7 @@ jobs:
       - run: pnpm test
 
   bench:
+    if: github.event_name == 'push' # after merge (one pipeline, fast gate: flywheel FLYWHEEL-STANDARD §2); a red main alerts via lake redalert
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
