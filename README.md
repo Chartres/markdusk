@@ -13,7 +13,7 @@ opens the file.
 ## What it does
 
 - **Soft WYSIWYG.** Markdown markers hide on inactive lines, stay visible on the line your cursor is on.
-- **Tabs** with autosave per file.
+- **Tabs** with autosave per file. ⌘W closes a tab and asks first if it has unsaved words; a file changed by another app (a `git pull`) reloads instead of being overwritten.
 - **Workspace sidebar** + click-to-jump outline.
 - **Command palette** (⌘⇧P) and quick file switcher (⌘P) with fuzzy search.
 - **Jump to heading** (⌘⇧G).

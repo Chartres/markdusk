@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from "vitest";
-import { createTabsStore } from "./tabs.svelte";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { createTabsStore, changedLines } from "./tabs.svelte";
 
 const noopSaver = vi.fn(async () => {});
 
@@ -42,5 +42,150 @@ describe("tabsStore", () => {
     tabs.update("hi");
     expect(tabs.active.dirty).toBe(true);
     expect(tabs.active.contents).toBe("hi");
+  });
+});
+
+// FOUNDER-CASES.md row 11: ⌘W before the 800 ms autosave must not drop the words.
+describe("founder case 11: closing a dirty tab", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("asks before closing a tab typed into within the autosave delay, and Save writes the words", async () => {
+    const saver = vi.fn(async () => {});
+    const confirmClose = vi.fn(async () => "save" as const);
+    const tabs = createTabsStore({ saver, confirmClose });
+    tabs.loadFile("/notes/essay.md", "First line.");
+    tabs.update("First line.\nA sentence typed just now.");
+    await tabs.close(tabs.activeId);
+    expect(confirmClose).toHaveBeenCalledTimes(1);
+    expect(saver).toHaveBeenCalledWith("/notes/essay.md", "First line.\nA sentence typed just now.");
+    expect(tabs.list.some((t) => t.path === "/notes/essay.md")).toBe(false);
+  });
+
+  it("Cancel keeps the tab, its words, and the pending autosave", async () => {
+    const saver = vi.fn(async () => {});
+    const tabs = createTabsStore({ saver, confirmClose: async () => "cancel" });
+    tabs.loadFile("/notes/essay.md", "First line.");
+    tabs.update("First line. More.");
+    const id = tabs.activeId;
+    await tabs.close(id);
+    expect(tabs.list.find((t) => t.id === id)?.contents).toBe("First line. More.");
+    await vi.advanceTimersByTimeAsync(800);
+    expect(saver).toHaveBeenCalledWith("/notes/essay.md", "First line. More.");
+  });
+
+  it("an untitled tab with text asks for a place to save it", async () => {
+    const saver = vi.fn(async () => {});
+    const pickSavePath = vi.fn(async () => "/notes/new.md");
+    const tabs = createTabsStore({ saver, confirmClose: async () => "save", pickSavePath });
+    tabs.update("Words with no file yet.");
+    await tabs.close(tabs.activeId);
+    expect(pickSavePath).toHaveBeenCalledTimes(1);
+    expect(saver).toHaveBeenCalledWith("/notes/new.md", "Words with no file yet.");
+  });
+
+  it("a clean tab closes without asking", async () => {
+    const confirmClose = vi.fn(async () => "cancel" as const);
+    const tabs = createTabsStore({ saver: noopSaver, confirmClose });
+    tabs.loadFile("/notes/a.md", "alpha");
+    tabs.openNew();
+    tabs.loadFile("/notes/b.md", "beta");
+    await tabs.close(tabs.activeId);
+    expect(confirmClose).not.toHaveBeenCalled();
+    expect(tabs.list.map((t) => t.path)).toEqual(["/notes/a.md"]);
+  });
+});
+
+// FOUNDER-CASES.md row 12: an outside change (git pull, another editor) must not be overwritten silently.
+describe("founder case 12: the file changes on disk", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const disk = new Map<string, string>();
+  const reader = async (p: string) => disk.get(p) ?? "";
+  const writer = vi.fn(async (p: string, c: string) => {
+    disk.set(p, c);
+  });
+
+  it("autosave does not write the older buffer over a newer file; it asks first", async () => {
+    disk.set("/repo/README.md", "v1");
+    writer.mockClear();
+    const resolveConflict = vi.fn(async () => "cancel" as const);
+    const tabs = createTabsStore({ saver: writer, reader, resolveConflict });
+    tabs.loadFile("/repo/README.md", "v1");
+    tabs.update("v1 plus my edit");
+    disk.set("/repo/README.md", "v2 from git pull");
+    await vi.advanceTimersByTimeAsync(800);
+    expect(resolveConflict).toHaveBeenCalledWith(
+      expect.objectContaining({ contents: "v1 plus my edit" }),
+      "v2 from git pull",
+    );
+    expect(writer).not.toHaveBeenCalled();
+    expect(disk.get("/repo/README.md")).toBe("v2 from git pull");
+    expect(tabs.active.dirty).toBe(true);
+  });
+
+  it("Reload from Disk replaces the buffer with the newer file", async () => {
+    disk.set("/repo/README.md", "v1");
+    writer.mockClear();
+    const onReloaded = vi.fn();
+    const tabs = createTabsStore({
+      saver: writer,
+      reader,
+      resolveConflict: async () => "reload",
+      onReloaded,
+    });
+    tabs.loadFile("/repo/README.md", "v1");
+    tabs.update("v1 plus my edit");
+    disk.set("/repo/README.md", "v2 from git pull");
+    await vi.advanceTimersByTimeAsync(800);
+    expect(writer).not.toHaveBeenCalled();
+    expect(tabs.active.contents).toBe("v2 from git pull");
+    expect(tabs.active.dirty).toBe(false);
+    expect(onReloaded).toHaveBeenCalledWith(tabs.activeId);
+  });
+
+  it("Keep Mine writes the buffer after the writer chose it", async () => {
+    disk.set("/repo/README.md", "v1");
+    writer.mockClear();
+    const tabs = createTabsStore({ saver: writer, reader, resolveConflict: async () => "keep" });
+    tabs.loadFile("/repo/README.md", "v1");
+    tabs.update("mine");
+    disk.set("/repo/README.md", "theirs");
+    await vi.advanceTimersByTimeAsync(800);
+    expect(disk.get("/repo/README.md")).toBe("mine");
+    expect(tabs.active.dirty).toBe(false);
+  });
+
+  it("a clean tab reloads quietly when the file changed", async () => {
+    disk.set("/repo/README.md", "v1");
+    const resolveConflict = vi.fn(async () => "cancel" as const);
+    const onReloaded = vi.fn();
+    const tabs = createTabsStore({ saver: writer, reader, resolveConflict, onReloaded });
+    tabs.loadFile("/repo/README.md", "v1");
+    disk.set("/repo/README.md", "v2 from git pull");
+    await tabs.checkDisk();
+    expect(resolveConflict).not.toHaveBeenCalled();
+    expect(tabs.active.contents).toBe("v2 from git pull");
+    expect(onReloaded).toHaveBeenCalledWith(tabs.activeId);
+  });
+
+  it("changedLines shows the stretch that differs, for the dialog", () => {
+    expect(changedLines("a\nb\nc\nd", "a\nB\nB2\nd")).toEqual({ line: 2, a: ["b", "c"], b: ["B", "B2"] });
+    expect(changedLines("same", "same")).toEqual({ line: 2, a: [], b: [] });
+  });
+
+  it("an unchanged file autosaves without asking, and the next save compares against what was written", async () => {
+    disk.set("/repo/README.md", "v1");
+    writer.mockClear();
+    const resolveConflict = vi.fn(async () => "cancel" as const);
+    const tabs = createTabsStore({ saver: writer, reader, resolveConflict });
+    tabs.loadFile("/repo/README.md", "v1");
+    tabs.update("v1 a");
+    await vi.advanceTimersByTimeAsync(800);
+    tabs.update("v1 ab");
+    await vi.advanceTimersByTimeAsync(800);
+    expect(resolveConflict).not.toHaveBeenCalled();
+    expect(disk.get("/repo/README.md")).toBe("v1 ab");
   });
 });

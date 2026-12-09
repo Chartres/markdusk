@@ -28,6 +28,11 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let save_doc = MenuItemBuilder::with_id("file:save", "Save")
         .accelerator("CmdOrCtrl+S")
         .build(app)?;
+    // ⌘W closes the tab (the frontend asks first if it has unsaved words), not the
+    // window: closing the window dropped the pending autosave. Design spec, Data flow.
+    let close_tab = MenuItemBuilder::with_id("file:close-tab", "Close Tab")
+        .accelerator("CmdOrCtrl+W")
+        .build(app)?;
 
     let export_html_item = MenuItemBuilder::with_id("export:html", "Export as HTML…").build(app)?;
     let export_pdf_item = MenuItemBuilder::with_id("export:pdf", "Export as PDF…").build(app)?;
@@ -50,7 +55,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&save_doc)
         .item(&export_submenu)
         .separator()
-        .item(&PredefinedMenuItem::close_window(app, None)?)
+        .item(&close_tab)
         .build()?;
 
     let find_item = MenuItemBuilder::with_id("edit:find", "Find…")
