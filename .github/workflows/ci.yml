@@ -9,7 +9,7 @@ jobs:
   rust:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -21,11 +21,11 @@ jobs:
   frontend:
     runs-on: ubuntu-latest # node only; macOS runners queued 15-75 min (9 Dec 2026)
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 9
       - run: pnpm install --frozen-lockfile
@@ -36,7 +36,7 @@ jobs:
     if: github.event_name == 'push' # after merge (one pipeline, fast gate: flywheel FLYWHEEL-STANDARD §2); a red main alerts via lake redalert
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo bench -p markdusk-bench --benches -- --quick
