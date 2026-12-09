@@ -19,7 +19,7 @@ jobs:
       - run: cargo test --workspace
 
   frontend:
-    runs-on: macos-15
+    runs-on: ubuntu-latest # node only; macOS runners queued 15-75 min (9 Dec 2026)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
