@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { syntaxTree } from "@codemirror/language";
+import { EditorSelection } from "@codemirror/state";
 import { createEditor } from "./editor";
 
 describe("createEditor", () => {
@@ -57,6 +58,21 @@ describe("createEditor", () => {
       },
     });
     expect(found).toContain("Table");
+  });
+
+  it("supports multiple selection ranges (multi-cursor)", () => {
+    const view = createEditor(parent, "alpha\nbeta\ngamma");
+    view.dispatch({
+      selection: EditorSelection.create([
+        EditorSelection.cursor(0),
+        EditorSelection.cursor(6),
+        EditorSelection.cursor(11),
+      ]),
+    });
+    expect(view.state.selection.ranges.length).toBe(3);
+    // Typing applies at every caret.
+    view.dispatch(view.state.replaceSelection("> "));
+    expect(view.state.doc.toString()).toBe("> alpha\n> beta\n> gamma");
   });
 
   it("does not leave $...$ visible on an inactive math line", () => {

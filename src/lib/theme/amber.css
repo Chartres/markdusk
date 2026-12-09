@@ -8,6 +8,7 @@
   --md-code-bg: #28323e;
   --md-code-fg: #e7dec5;
   --md-active-line: rgba(184, 92, 42, 0.06);
+  --md-selection: rgba(184, 92, 42, 0.15);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +22,7 @@
     --md-code-bg: #0e141d;
     --md-code-fg: #d4ccb4;
     --md-active-line: rgba(224, 138, 74, 0.06);
+    --md-selection: rgba(224, 138, 74, 0.15);
   }
 }
 
@@ -34,6 +36,7 @@
   --md-code-bg: #28323e;
   --md-code-fg: #e7dec5;
   --md-active-line: rgba(184, 92, 42, 0.06);
+  --md-selection: rgba(184, 92, 42, 0.15);
 }
 
 :root[data-theme="amber"][data-appearance="dark"] {
@@ -46,4 +49,5 @@
   --md-code-bg: #0e141d;
   --md-code-fg: #d4ccb4;
   --md-active-line: rgba(224, 138, 74, 0.06);
+  --md-selection: rgba(224, 138, 74, 0.15);
 }

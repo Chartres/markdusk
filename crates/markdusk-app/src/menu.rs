@@ -94,9 +94,11 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
 
     let theme_smoke = MenuItemBuilder::with_id("theme:smoke", "Smoke").build(app)?;
     let theme_amber = MenuItemBuilder::with_id("theme:amber", "Amber").build(app)?;
+    let theme_verdure = MenuItemBuilder::with_id("theme:verdure", "Verdure").build(app)?;
     let theme_submenu = SubmenuBuilder::new(app, "Theme")
         .item(&theme_smoke)
         .item(&theme_amber)
+        .item(&theme_verdure)
         .build()?;
 
     let app_system = MenuItemBuilder::with_id("appearance:system", "System").build(app)?;
@@ -164,6 +166,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &MenuItemBuilder::with_id("view:toggle-line-numbers", "Toggle Line Numbers")
                 .build(app)?,
         )
+        .item(&MenuItemBuilder::with_id("view:toggle-soft-wrap", "Toggle Soft Wrap").build(app)?)
         .separator()
         .item(&theme_submenu)
         .item(&appearance_submenu)

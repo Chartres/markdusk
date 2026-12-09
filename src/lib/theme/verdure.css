@@ -1,0 +1,70 @@
+/* Verdure — the herbal Art Nouveau theme.
+   Light is a pressed-herbarium page: chamomile cream paper, nettle-dark ink,
+   absinthe-olive accents, dried-herb amber for quotes. Dark is the same
+   garden after dusk. Ornament stays in the details — the fleuron, the pill,
+   the underline — never in the way of the prose. */
+
+:root[data-theme="verdure"] {
+  --md-paper: #efecdb;
+  --md-ink: #35402c;
+  --md-accent: #6e7f2f;
+  --md-quote: #8a6d3b;
+  --md-muted: #7c7a62;
+  --md-rule: #d6d0b2;
+  --md-code-bg: #2a3122;
+  --md-code-fg: #e2dec0;
+  --md-active-line: rgba(110, 127, 47, 0.07);
+  --md-selection: rgba(110, 127, 47, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="verdure"] {
+    --md-paper: #1f241a;
+    --md-ink: #dcd8ba;
+    --md-accent: #b9c873;
+    --md-quote: #c3a06a;
+    --md-muted: #8b8c74;
+    --md-rule: #2a3023;
+    --md-code-bg: #14180f;
+    --md-code-fg: #d2cfae;
+    --md-active-line: rgba(185, 200, 115, 0.05);
+    --md-selection: rgba(185, 200, 115, 0.16);
+  }
+}
+
+:root[data-theme="verdure"][data-appearance="light"] {
+  --md-paper: #efecdb;
+  --md-ink: #35402c;
+  --md-accent: #6e7f2f;
+  --md-quote: #8a6d3b;
+  --md-muted: #7c7a62;
+  --md-rule: #d6d0b2;
+  --md-code-bg: #2a3122;
+  --md-code-fg: #e2dec0;
+  --md-active-line: rgba(110, 127, 47, 0.07);
+  --md-selection: rgba(110, 127, 47, 0.18);
+}
+
+:root[data-theme="verdure"][data-appearance="dark"] {
+  --md-paper: #1f241a;
+  --md-ink: #dcd8ba;
+  --md-accent: #b9c873;
+  --md-quote: #c3a06a;
+  --md-muted: #8b8c74;
+  --md-rule: #2a3023;
+  --md-code-bg: #14180f;
+  --md-code-fg: #d2cfae;
+  --md-active-line: rgba(185, 200, 115, 0.05);
+  --md-selection: rgba(185, 200, 115, 0.16);
+}
+
+/* Art Nouveau ornament, verdure only. The front-matter pill grows a vine
+   border; blockquote text leans on the dried-herb amber. */
+:root[data-theme="verdure"] .cm-md-frontmatter-pill {
+  border-style: double;
+  border-width: 3px;
+}
+:root[data-theme="verdure"] .cm-md-wikilink {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}

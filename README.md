@@ -24,13 +24,17 @@ opens the file.
 - **Find & Replace** with regex.
 - **Spell-check** toggle.
 - **Vim mode** toggle.
-- **Themes** — Smoke (sage) and Amber (paper), each with light/dark/system appearance.
+- **Themes** — Smoke (sage), Amber (paper), and Verdure (herbal Art Nouveau: chamomile cream, absinthe olive, a fleuron here and there), each with light/dark/system appearance.
+- **Wikilinks** — `[[file]]` autocompletes from the workspace, Cmd+click jumps to the note; `[[target|label]]` aliases render as the label.
+- **Front matter** — leading YAML collapses to a quiet pill; click to edit, and the bytes are never touched.
 - **Inline KaTeX** math and **Mermaid** diagrams in the editing buffer.
 - **Syntax highlighting** for ~25 languages in fenced code blocks.
 - **Export** to HTML, PDF (via WebView print), and DOCX (via [`pandoc`](https://pandoc.org/) sidecar). Copy as Rich Text for paste-into-Slack/Mail.
 - **Image paste** saves alongside the doc and inserts a relative reference.
 - **Sticky heading** while scrolling through long docs.
-- **Line numbers** toggle.
+- **Multi-cursor** — Alt-click adds carets, Alt-drag selects a rectangle, ⌘D grabs the next occurrence.
+- **Table tools** — Tab/⇧Tab walk cells and keep the pipes aligned; Tab at the last cell grows a row; insert row/column and cycle column alignment from the palette.
+- **Line numbers** and **soft-wrap** toggles.
 
 ![Focus mode with paragraph dim](docs/screenshots/markdusk-focus-mode.png)
 

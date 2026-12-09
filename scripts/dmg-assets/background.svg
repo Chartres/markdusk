@@ -1,0 +1,49 @@
+<svg width="660" height="660" viewBox="0 0 660 660" xmlns="http://www.w3.org/2000/svg">
+  <!-- Verdure / herbal Art Nouveau DMG backdrop. Fallback art: the real
+       version is the AI-generated background.png (see IMAGE_PROMPTS.md).
+       Window is 660x460; the frame lives in the top ~410px and the bottom
+       ~50px is left clear so Finder's status bar doesn't cover the border.
+       Square canvas (art in a centered 460-tall band, translate +100) so
+       qlmanage's square render center-crops back to an exact 660x460. -->
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2efe0"/>
+      <stop offset="1" stop-color="#e9e4d2"/>
+    </linearGradient>
+  </defs>
+  <rect width="660" height="660" fill="url(#paper)"/>
+
+  <g transform="translate(0,100)">
+  <!-- whiplash vine border (bottom edge at y=386, clear of the status bar) -->
+  <rect x="18" y="18" width="624" height="368" rx="10" fill="none"
+        stroke="#6e7f2f" stroke-width="1.5" opacity="0.5"/>
+  <rect x="24" y="24" width="612" height="356" rx="8" fill="none"
+        stroke="#8a6d3b" stroke-width="0.75" opacity="0.45"/>
+
+  <!-- corner fleurons -->
+  <g fill="#6e7f2f" opacity="0.55" font-family="Georgia, serif" font-size="26">
+    <text x="34" y="56">&#10087;</text>
+    <text x="606" y="56" text-anchor="end">&#10087;</text>
+    <text x="34" y="376">&#10087;</text>
+    <text x="606" y="376" text-anchor="end">&#10087;</text>
+  </g>
+
+  <!-- title -->
+  <text x="330" y="80" text-anchor="middle" fill="#35402c"
+        font-family="Georgia, 'Iowan Old Style', serif" font-size="34"
+        letter-spacing="1">Markdusk</text>
+  <text x="330" y="106" text-anchor="middle" fill="#7c7a62"
+        font-family="Georgia, serif" font-size="13" font-style="italic"
+        letter-spacing="0.5">a Mac-native markdown editor</text>
+
+  <!-- drop hint arrow between the two icon slots (~165 and ~495), icons at y=200 -->
+  <g stroke="#6e7f2f" opacity="0.5" fill="none" stroke-width="2">
+    <path d="M 245 240 C 300 220, 360 220, 415 240" stroke-dasharray="2 7"
+          stroke-linecap="round"/>
+    <path d="M 405 232 l 12 8 l -12 9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="330" y="300" text-anchor="middle" fill="#8a6d3b"
+        font-family="Georgia, serif" font-size="12" font-style="italic"
+        opacity="0.8">drag to Applications</text>
+  </g>
+</svg>

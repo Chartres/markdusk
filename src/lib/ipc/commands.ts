@@ -28,7 +28,7 @@ export async function savePastedImage(
 export async function exportHtml(
   targetPath: string,
   source: string,
-  theme: "smoke" | "amber",
+  theme: "smoke" | "amber" | "verdure",
 ): Promise<void> {
   await invoke<void>("export_html", { targetPath, source, theme });
 }
@@ -39,7 +39,7 @@ export async function exportDocx(targetPath: string, source: string): Promise<vo
 
 export async function renderHtmlForClipboard(
   source: string,
-  theme: "smoke" | "amber",
+  theme: "smoke" | "amber" | "verdure",
 ): Promise<string> {
   return await invoke<string>("render_html_for_clipboard", { source, theme });
 }

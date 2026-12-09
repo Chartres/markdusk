@@ -58,12 +58,12 @@ Source: [bear.app](https://bear.app/), [Bear markdown guide](https://www.markdow
 |---|---|---|
 | Hybrid live editor (hide syntax in place) | yes | done |
 | Hashtags + nested tags for organization | no | P2 |
-| Wikilinks + backlinks | no | P1 |
+| Wikilinks + backlinks | wikilinks done; backlinks no | P1 (backlinks) |
 | Export PDF/HTML/DOCX/JPG | HTML, PDF (print), rich-copy | P1 (add DOCX) |
 | Focus Mode | yes | done |
 | iCloud sync across devices | no — principle: no cloud lock-in | skip |
 | OCR on images | no | skip |
-| Themes | 2 themes | P2 (3-4 more) |
+| Themes | 3 themes (Smoke, Amber, Verdure) | P2 (one high-contrast variant open) |
 
 ### 2.3 iA Writer (paid, focus-mode benchmark)
 
@@ -77,7 +77,7 @@ Source: [ia.net/writer](https://ia.net/writer), [Focus Mode](https://ia.net/writ
 | Authorship tracking (flag AI-pasted text) | no | P2 |
 | Content Blocks (embed file with `/`) | no | P1 |
 | Library (folder browser with favourites + tags) | folder browser only | P1 |
-| Wikilinks `[[file]]` | no | P1 |
+| Wikilinks `[[file]]` | yes | done |
 | Preview with templates | export only | P2 |
 | Night Mode / Duo themes | Smoke/Amber + appearance | done |
 
@@ -105,7 +105,7 @@ Source: [obsidian.md](https://obsidian.md/), [report card](https://practicalpkm.
 | Feature | Markdusk | Priority |
 |---|---|---|
 | Local-first plain-md vault | yes | done |
-| Wikilinks + backlinks + graph view | no | P1 (links), skip (graph) |
+| Wikilinks + backlinks + graph view | wikilinks done; backlinks no | P1 (backlinks), skip (graph) |
 | Plugin ecosystem | none — owner's principle | skip |
 | Canvas / whiteboard | no | skip |
 | Daily notes / templates | no | P2 |
@@ -152,7 +152,7 @@ What Markdusk already does that rivals don't, or could uniquely own:
 
 - **Free, no login, no cloud, no plugins** — Obsidian charges for sync, Bear/iA/Typora are paid, MacDown is dormant, CotEditor isn't markdown-first. Markdusk is the only fast, free, native, *opinionated* markdown editor.
 - **Rust core + Tauri shell** — small binary, fast cold start, no Electron. Lead with measured open-speed numbers once gap #12 is closed.
-- **Smoke/Amber paired themes** — most rivals ship grey-on-white. Markdusk's palette is recognizable. Add 2 more (e.g. high-contrast and a "night" variant) and keep the count small.
+- **Smoke/Amber/Verdure themes** — most rivals ship grey-on-white. Markdusk's palette is recognizable, and Verdure (herbal Art Nouveau: chamomile cream, absinthe olive, dried-herb amber) is the signature no rival will copy. Keep the count small; one high-contrast variant remains open.
 - **Inline KaTeX + Mermaid live in the editor** — Typora has it but is paid and closed; iA Writer renders only in preview. We render inline in the editing buffer.
 - **Tauri updater + signed/notarized + Quick Look** — a polished install/update story most free editors lack. MacDown is the cautionary tale; Markdusk's release runway (`docs/runway.md`) is real.
 

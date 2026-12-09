@@ -1,9 +1,10 @@
 import "katex/dist/katex.min.css";
 import "./smoke.css";
 import "./amber.css";
+import "./verdure.css";
 
 export type Appearance = "system" | "light" | "dark";
-export type Theme = "smoke" | "amber";
+export type Theme = "smoke" | "amber" | "verdure";
 
 export function applyAppearance(mode: Appearance): void {
   if (mode === "system") {

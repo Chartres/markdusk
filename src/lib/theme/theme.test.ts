@@ -24,6 +24,8 @@ describe("applyTheme", () => {
   it("sets data-theme when applyTheme is called", () => {
     applyTheme("amber");
     expect(document.documentElement.getAttribute("data-theme")).toBe("amber");
+    applyTheme("verdure");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("verdure");
     applyTheme("smoke");
     expect(document.documentElement.getAttribute("data-theme")).toBe("smoke");
   });

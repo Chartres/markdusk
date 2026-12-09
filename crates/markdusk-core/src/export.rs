@@ -31,6 +31,7 @@ pub fn render_html(source: &str, theme: HtmlTheme) -> String {
 pub enum HtmlTheme {
     Smoke,
     Amber,
+    Verdure,
 }
 
 impl HtmlTheme {
@@ -38,6 +39,7 @@ impl HtmlTheme {
         match self {
             HtmlTheme::Smoke => SMOKE_CSS,
             HtmlTheme::Amber => AMBER_CSS,
+            HtmlTheme::Verdure => VERDURE_CSS,
         }
     }
 }
@@ -93,6 +95,35 @@ body.markdusk {
 }
 "#;
 
+const VERDURE_CSS: &str = r#"
+body.markdusk {
+  font-family: ui-serif, Charter, "Iowan Old Style", Georgia, serif;
+  background: #efecdb; color: #35402c;
+  max-width: 720px; margin: 32px auto; padding: 0 24px;
+  line-height: 1.65; font-size: 16px;
+}
+.markdusk h1, .markdusk h2, .markdusk h3, .markdusk h4, .markdusk h5, .markdusk h6 { color: #6e7f2f; font-weight: 700; }
+.markdusk h1 { font-size: 1.7em; }
+.markdusk h2 { font-size: 1.4em; }
+.markdusk h3 { font-size: 1.2em; }
+.markdusk a { color: #6e7f2f; }
+.markdusk blockquote { border-left: 3px double #8a6d3b; color: #8a6d3b; padding-left: 12px; font-style: italic; }
+.markdusk code { font-family: "JetBrains Mono", ui-monospace, monospace; background: #2a3122; color: #e2dec0; padding: 1px 4px; border-radius: 3px; }
+.markdusk pre { background: #2a3122; color: #e2dec0; padding: 12px; border-radius: 6px; overflow-x: auto; }
+.markdusk pre code { background: transparent; padding: 0; }
+.markdusk table { border-collapse: collapse; }
+.markdusk th, .markdusk td { border: 1px solid #d6d0b2; padding: 6px 10px; }
+.markdusk th { background: rgba(110,127,47,0.07); }
+.markdusk hr { border: none; text-align: center; }
+.markdusk hr::after { content: "\2767"; color: #6e7f2f; }
+@media (prefers-color-scheme: dark) {
+  body.markdusk { background: #1f241a; color: #dcd8ba; }
+  .markdusk h1, .markdusk h2, .markdusk h3, .markdusk h4, .markdusk h5, .markdusk h6 { color: #b9c873; }
+  .markdusk a { color: #b9c873; }
+  .markdusk th, .markdusk td { border-color: #2a3023; }
+}
+"#;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -111,10 +142,13 @@ mod tests {
     fn switches_palette_with_theme() {
         let smoke = render_html("# t", HtmlTheme::Smoke);
         let amber = render_html("# t", HtmlTheme::Amber);
+        let verdure = render_html("# t", HtmlTheme::Verdure);
         assert!(smoke.contains("#3d6a5e"));
         assert!(amber.contains("#b85c2a"));
+        assert!(verdure.contains("#6e7f2f"));
         assert!(!smoke.contains("#b85c2a"));
         assert!(!amber.contains("#3d6a5e"));
+        assert!(!verdure.contains("#3d6a5e"));
     }
 
     #[test]
