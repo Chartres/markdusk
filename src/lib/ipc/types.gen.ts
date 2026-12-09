@@ -14,4 +14,4 @@ export type ParsedDoc = { blocks: Array<Block>, };
 
 export type Settings = { theme: Theme, appearance: AppearanceMode, font_size_px: number, };
 
-export type Theme = "smoke" | "amber";
+export type Theme = "smoke" | "amber" | "verdure";

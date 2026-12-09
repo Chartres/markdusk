@@ -5,6 +5,9 @@ import {
   type ViewUpdate,
   keymap,
   lineNumbers as cmLineNumbers,
+  drawSelection,
+  rectangularSelection,
+  crosshairCursor,
 } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import {
@@ -23,11 +26,32 @@ import { codeLanguages } from "./code-langs";
 import { livePreview } from "./live-preview";
 import { katexDecorations } from "./katex-deco";
 import { mermaidDecorations } from "./mermaid-deco";
+import { taskCheckboxes } from "./task-checkbox";
+import { codeCopy } from "./code-copy";
 import { imagePaste } from "./image-paste";
 import { focusDim, setFocusDim, type FocusDimMode } from "./focus-dim";
 import { smartPunctuation, setSmartPunctuation } from "./smart-punctuation";
+import { wikilinks, type WikilinkConfig, type WikiFile } from "./wikilink";
+import { frontmatterPill } from "./frontmatter";
+import {
+  tableTools,
+  tableInsertRowBelow,
+  tableInsertColumnAfter,
+  tableCycleAlignment,
+  tableInsertSkeleton,
+} from "./table-tools";
 
-export { setFocusDim, type FocusDimMode, setSmartPunctuation };
+export {
+  setFocusDim,
+  type FocusDimMode,
+  setSmartPunctuation,
+  type WikilinkConfig,
+  type WikiFile,
+  tableInsertRowBelow,
+  tableInsertColumnAfter,
+  tableCycleAlignment,
+  tableInsertSkeleton,
+};
 
 export type ChangeHandler = (newContents: string) => void;
 
@@ -69,10 +93,76 @@ const markduskTheme = EditorView.theme({
     borderLeftColor: "var(--md-accent)",
   },
   "&.cm-focused .cm-selectionBackground, ::selection": {
-    backgroundColor: "rgba(61,106,94,0.18)",
+    backgroundColor: "var(--md-selection, rgba(61,106,94,0.18))",
   },
   ".cm-md-active": {
     backgroundColor: "var(--md-active-line)",
+  },
+  // Task-list checkbox
+  ".cm-md-task": {
+    appearance: "none",
+    width: "14px",
+    height: "14px",
+    margin: "0 6px 0 0",
+    verticalAlign: "-2px",
+    border: "1.5px solid var(--md-accent)",
+    borderRadius: "3px",
+    cursor: "pointer",
+    backgroundColor: "transparent",
+  },
+  ".cm-md-task:checked": {
+    backgroundColor: "var(--md-accent)",
+  },
+  ".cm-md-task:checked::after": {
+    content: '""',
+    display: "block",
+    width: "3px",
+    height: "7px",
+    margin: "0 auto",
+    transform: "translateY(1px) rotate(45deg)",
+    borderRight: "1.5px solid var(--md-paper, #fff)",
+    borderBottom: "1.5px solid var(--md-paper, #fff)",
+  },
+  // Copy-to-clipboard buttons
+  ".cm-md-fence-top": {
+    position: "relative",
+  },
+  ".cm-md-copy": {
+    position: "absolute",
+    top: "3px",
+    right: "6px",
+    display: "inline-flex",
+    padding: "3px",
+    border: "none",
+    borderRadius: "4px",
+    background: "transparent",
+    color: "var(--md-muted)",
+    cursor: "pointer",
+    opacity: "0",
+    transition: "opacity 0.12s",
+  },
+  ".cm-md-fence-top:hover .cm-md-copy": {
+    opacity: "0.55",
+  },
+  ".cm-md-copy:hover": {
+    opacity: "1 !important",
+    color: "var(--md-accent)",
+    background: "rgba(127,127,127,0.1)",
+  },
+  ".cm-md-copy.copied": {
+    color: "var(--md-accent)",
+    opacity: "1 !important",
+  },
+  // Inline copy glyph rides just after the code span, faint until hovered.
+  ".cm-md-copy-inline": {
+    position: "static",
+    padding: "0 2px",
+    margin: "0 1px",
+    verticalAlign: "baseline",
+    opacity: "0.28",
+  },
+  ".cm-md-copy-inline:hover": {
+    opacity: "1 !important",
   },
 });
 
@@ -133,6 +223,14 @@ export function setLineNumbers(view: EditorView, enabled: boolean): void {
   });
 }
 
+export const softWrapCompartment = new Compartment();
+
+export function setSoftWrap(view: EditorView, enabled: boolean): void {
+  view.dispatch({
+    effects: softWrapCompartment.reconfigure(enabled ? EditorView.lineWrapping : []),
+  });
+}
+
 export const spellCheckCompartment = new Compartment();
 
 export function setSpellCheck(view: EditorView, enabled: boolean): void {
@@ -150,6 +248,7 @@ export function createEditor(
   initial: string,
   onChange?: ChangeHandler,
   getActiveDocPath?: () => string | null,
+  wikilinkConfig?: WikilinkConfig,
 ): EditorView {
   const extensions: Extension[] = [
     vimCompartment.of([]),
@@ -161,6 +260,12 @@ export function createEditor(
     history(),
     search({ top: true }),
     closeBrackets(),
+    // Multi-cursor: Alt-click adds a caret, Alt-drag selects a rectangle,
+    // Cmd+D (searchKeymap's selectNextOccurrence) grabs the next match.
+    EditorState.allowMultipleSelections.of(true),
+    drawSelection(),
+    rectangularSelection(),
+    crosshairCursor(),
     keymap.of([
       // Markdown list continuation: Enter inside `- ` or `1. ` continues the
       // list; on an empty bullet, exits the list.
@@ -172,7 +277,7 @@ export function createEditor(
       ...historyKeymap,
       ...searchKeymap,
     ]),
-    EditorView.lineWrapping,
+    softWrapCompartment.of(EditorView.lineWrapping),
     markdown({
       base: markdownLanguage,
       codeLanguages,
@@ -185,6 +290,11 @@ export function createEditor(
     smartPunctuation(false),
     katexDecorations(),
     mermaidDecorations(),
+    taskCheckboxes(),
+    codeCopy(),
+    frontmatterPill(),
+    tableTools(),
+    wikilinks(wikilinkConfig ?? { getFiles: () => [], onOpen: () => {} }),
     imagePaste({ getActiveDocPath: getActiveDocPath ?? (() => null) }),
     EditorView.updateListener.of((v) => {
       if (v.docChanged && onChange) onChange(v.state.doc.toString());

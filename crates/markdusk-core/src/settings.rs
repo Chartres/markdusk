@@ -10,6 +10,7 @@ pub enum Theme {
     #[default]
     Smoke,
     Amber,
+    Verdure,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, TS, PartialEq, Eq, Default)]

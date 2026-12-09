@@ -15,6 +15,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    setupFiles: ["tests/vitest-setup.ts"],
     exclude: ["tests/persona/**", "node_modules/**", "dist/**"],
   },
 });

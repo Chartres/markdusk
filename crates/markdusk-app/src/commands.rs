@@ -8,6 +8,7 @@ use std::path::PathBuf;
 fn parse_theme(theme: &str) -> HtmlTheme {
     match theme {
         "amber" => HtmlTheme::Amber,
+        "verdure" => HtmlTheme::Verdure,
         _ => HtmlTheme::Smoke,
     }
 }

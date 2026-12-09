@@ -8,6 +8,7 @@
   --md-code-bg: #1d2222;
   --md-code-fg: #dfd8c6;
   --md-active-line: rgba(61,106,94,0.06);
+  --md-selection: rgba(61,106,94,0.18);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +22,7 @@
     --md-code-bg: #121515;
     --md-code-fg: #cfc9b8;
     --md-active-line: rgba(136,179,164,0.04);
+    --md-selection: rgba(136,179,164,0.16);
   }
 }
 
@@ -29,6 +31,7 @@
   --md-quote: #5d8a7e; --md-muted: #73716a; --md-rule: #d2cbb8;
   --md-code-bg: #1d2222; --md-code-fg: #dfd8c6;
   --md-active-line: rgba(61,106,94,0.06);
+  --md-selection: rgba(61,106,94,0.18);
 }
 
 :root[data-appearance="dark"] {
@@ -36,6 +39,7 @@
   --md-quote: #5d8a7e; --md-muted: #888a82; --md-rule: #262b2b;
   --md-code-bg: #121515; --md-code-fg: #cfc9b8;
   --md-active-line: rgba(136,179,164,0.04);
+  --md-selection: rgba(136,179,164,0.16);
 }
 
 html, body, #app {
@@ -69,6 +73,50 @@ body {
 .cm-md-math-error, .cm-md-mermaid-error {
   color: #c44;
   background: rgba(196,68,68,0.06);
+}
+
+/* Wikilinks — [[file]] reads as a quiet internal link; Cmd+click follows it.
+   Unresolved targets keep a dotted underline as a gentle "not yet written". */
+.cm-md-wikilink {
+  color: var(--md-accent);
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-underline-offset: 2px;
+  cursor: default;
+}
+.cm-md-wikilink-unresolved {
+  color: var(--md-muted);
+  text-decoration-style: dotted;
+}
+
+/* Front matter — collapsed pill when the cursor is in the body; quiet
+   monospace lines when expanded for editing. */
+.cm-md-frontmatter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  padding: 3px 14px;
+  border: 1px solid var(--md-rule);
+  border-radius: 999px;
+  color: var(--md-muted);
+  font-size: 0.82em;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  cursor: pointer;
+  user-select: none;
+}
+.cm-md-frontmatter-pill:hover {
+  color: var(--md-accent);
+  border-color: var(--md-accent);
+}
+.cm-md-frontmatter-fleuron {
+  color: var(--md-accent);
+  font-family: ui-serif, Georgia, serif;
+}
+.cm-md-frontmatter-line {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.85em;
+  color: var(--md-muted);
 }
 
 /* iA-style Focus Mode dim — content outside the focused paragraph/sentence

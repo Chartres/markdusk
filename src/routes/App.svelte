@@ -9,8 +9,13 @@
     setFocusDim,
     setSmartPunctuation,
     setLineNumbers,
+    setSoftWrap,
     openFind,
     openReplace,
+    tableInsertRowBelow,
+    tableInsertColumnAfter,
+    tableCycleAlignment,
+    tableInsertSkeleton,
     type FocusDimMode,
   } from "$lib/editor/editor";
   import {
@@ -87,7 +92,8 @@
   let smartPunct = $state(false);
   let focusDimMode = $state<FocusDimMode>("paragraph");
   let lineNumsOn = $state(false);
-  let currentTheme = $state<"smoke" | "amber">("smoke");
+  let softWrapOn = $state(true);
+  let currentTheme = $state<"smoke" | "amber" | "verdure">("smoke");
   let paletteMode = $state<"none" | "commands" | "files" | "headings">("none");
 
   let view: EditorView | undefined;
@@ -209,6 +215,10 @@
       tabs.active.contents,
       (next) => tabs.update(next),
       () => tabs.active.path,
+      {
+        getFiles: () => workspaceFiles,
+        onOpen: (p) => void loadPath(p),
+      },
     );
 
     // Wire scroll tracking for sticky-heading.
@@ -310,6 +320,10 @@
         case "theme:amber":
           applyTheme("amber");
           currentTheme = "amber";
+          break;
+        case "theme:verdure":
+          applyTheme("verdure");
+          currentTheme = "verdure";
           break;
         case "export:html": {
           const { save } = await import("@tauri-apps/plugin-dialog");
@@ -415,6 +429,10 @@
         case "view:toggle-line-numbers":
           lineNumsOn = !lineNumsOn;
           if (view) setLineNumbers(view, lineNumsOn);
+          break;
+        case "view:toggle-soft-wrap":
+          softWrapOn = !softWrapOn;
+          if (view) setSoftWrap(view, softWrapOn);
           break;
         case "view:focus-dim:paragraph":
           focusDimMode = "paragraph";
@@ -612,6 +630,15 @@
       },
     },
     {
+      id: "theme:verdure",
+      label: "Theme: Verdure",
+      keywords: ["green", "herbal", "olive", "art nouveau", "botanical"],
+      onRun: () => {
+        applyTheme("verdure");
+        currentTheme = "verdure";
+      },
+    },
+    {
       id: "appearance:system",
       label: "Appearance: Follow System",
       onRun: () => applyAppearance("system"),
@@ -657,6 +684,39 @@
         lineNumsOn = !lineNumsOn;
         if (view) setLineNumbers(view, lineNumsOn);
       },
+    },
+    {
+      id: "view:toggle-soft-wrap",
+      label: softWrapOn ? "View: Disable Soft Wrap" : "View: Enable Soft Wrap",
+      keywords: ["wrap", "lines", "overflow"],
+      onRun: () => {
+        softWrapOn = !softWrapOn;
+        if (view) setSoftWrap(view, softWrapOn);
+      },
+    },
+    {
+      id: "table:insert",
+      label: "Table: Insert Table",
+      keywords: ["table", "grid", "insert"],
+      onRun: () => view && tableInsertSkeleton(view),
+    },
+    {
+      id: "table:insert-row",
+      label: "Table: Insert Row Below",
+      keywords: ["table", "row"],
+      onRun: () => view && tableInsertRowBelow(view),
+    },
+    {
+      id: "table:insert-col",
+      label: "Table: Insert Column After",
+      keywords: ["table", "column"],
+      onRun: () => view && tableInsertColumnAfter(view),
+    },
+    {
+      id: "table:cycle-align",
+      label: "Table: Cycle Column Alignment",
+      keywords: ["table", "align", "left", "center", "right"],
+      onRun: () => view && tableCycleAlignment(view),
     },
     {
       id: "mode:vim",
@@ -784,7 +844,7 @@
     {/if}
   </main>
 
-  {#if rightOpen && !focusMode}
+  {#if rightOpen && !focusMode && outline.entries.length > 0}
     <aside class="right-rail">
       <OutlinePanel entries={outline.entries} onJump={jumpTo} />
     </aside>
