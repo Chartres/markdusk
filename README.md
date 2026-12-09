@@ -19,12 +19,13 @@ opens the file.
 - **Jump to heading** (⌘⇧G).
 - **Recent files** that survive restart, plus tab-session restore on launch.
 - **Focus mode** (⌘⇧F) with iA-style paragraph dim and typewriter scroll.
+- **Today's words** — the status bar shows "+412 today": words added to this file since its first open today. View → Words per Day… lists the last 30 days, kept on this Mac only.
 - **Smart punctuation** — curly quotes, en/em-dashes, ellipsis. Off by default.
 - **Bracket auto-pair** and **smart list continuation**.
 - **Find & Replace** with regex.
 - **Spell-check** toggle.
 - **Vim mode** toggle.
-- **Themes** — Smoke (sage), Amber (paper), and Verdure (herbal Art Nouveau: chamomile cream, absinthe olive, a fleuron here and there), each with light/dark/system appearance.
+- **Themes** — Smoke (sage), Amber (paper), and Verdure (herbal Art Nouveau: chamomile cream, absinthe olive, a fleuron here and there), each with light/dark/system appearance. The first launch shows the three side by side and asks once; View → Theme changes it later.
 - **Wikilinks** — `[[file]]` autocompletes from the workspace, Cmd+click jumps to the note; `[[target|label]]` aliases render as the label.
 - **Front matter** — leading YAML collapses to a quiet pill; click to edit, and the bytes are never touched.
 - **Inline KaTeX** math and **Mermaid** diagrams in the editing buffer.

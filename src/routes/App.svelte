@@ -34,12 +34,15 @@
   import LeftRail from "$lib/components/LeftRail.svelte";
   import OutlinePanel from "$lib/components/OutlinePanel.svelte";
   import StatusBar from "$lib/components/StatusBar.svelte";
+  import WordsLedger from "$lib/components/WordsLedger.svelte";
+  import { dayKey, observe, loadWords, saveWords, ledgerRows } from "$lib/stores/words";
   import CommandPalette from "$lib/components/CommandPalette.svelte";
   import StickyHeading from "$lib/components/StickyHeading.svelte";
   import type { FileNode } from "$lib/ipc/types.gen";
   import { EditorSelection } from "@codemirror/state";
   import type { EditorView } from "@codemirror/view";
-  import { applyTheme, applyAppearance } from "$lib/theme/theme";
+  import { applyTheme, applyAppearance, savedTheme, saveTheme, type Theme } from "$lib/theme/theme";
+  import ThemePicker from "$lib/components/ThemePicker.svelte";
 
   let container: HTMLDivElement;
   const fileName = (t: Tab) => t.path?.split("/").pop() ?? "Untitled";
@@ -93,7 +96,17 @@
   let focusDimMode = $state<FocusDimMode>("paragraph");
   let lineNumsOn = $state(false);
   let softWrapOn = $state(true);
-  let currentTheme = $state<"smoke" | "amber" | "verdure">("smoke");
+  // First launch asks once (card 17, 9 Dec 2026); afterwards the saved choice applies.
+  const startTheme = savedTheme();
+  let currentTheme = $state<Theme>(startTheme ?? "smoke");
+  let pickingTheme = $state(startTheme === null);
+  applyTheme(startTheme ?? "smoke");
+  function setTheme(t: Theme) {
+    applyTheme(t);
+    currentTheme = t;
+    saveTheme(t);
+    pickingTheme = false;
+  }
   let paletteMode = $state<"none" | "commands" | "files" | "headings">("none");
 
   let view: EditorView | undefined;
@@ -182,6 +195,18 @@
   let activeWordCount = $derived(wordCountOf(tabs.active.contents));
   let activeCharCount = $derived(tabs.active.contents.length);
   let activeReadingMin = $derived(Math.max(1, Math.round(activeWordCount / 220)));
+
+  // Today's words: plain variable, not $state, so the effect does not re-run on its own write.
+  let words = loadWords();
+  let todayAdded = $state(0);
+  let ledger = $state<{ day: string; words: number }[] | null>(null);
+  const openLedger = () => (ledger = ledgerRows(words.ledger));
+  $effect(() => {
+    const key = tabs.active.path ?? tabs.active.id;
+    words = observe(words, key, activeWordCount, dayKey(new Date()));
+    saveWords(words);
+    todayAdded = words.added[key];
+  });
 
   $effect(() => {
     const text = tabs.active.contents;
@@ -313,17 +338,17 @@
         case "view:focus":
           focusMode = !focusMode;
           break;
+        case "view:words-ledger":
+          openLedger();
+          break;
         case "theme:smoke":
-          applyTheme("smoke");
-          currentTheme = "smoke";
+          setTheme("smoke");
           break;
         case "theme:amber":
-          applyTheme("amber");
-          currentTheme = "amber";
+          setTheme("amber");
           break;
         case "theme:verdure":
-          applyTheme("verdure");
-          currentTheme = "verdure";
+          setTheme("verdure");
           break;
         case "export:html": {
           const { save } = await import("@tauri-apps/plugin-dialog");
@@ -587,6 +612,12 @@
       },
     },
     {
+      id: "view:words-ledger",
+      label: "View: Words per Day…",
+      keywords: ["ledger", "count", "today", "history"],
+      onRun: openLedger,
+    },
+    {
       id: "view:jump-heading",
       label: "View: Jump to Heading…",
       hint: "⌘⇧G",
@@ -615,28 +646,19 @@
       id: "theme:smoke",
       label: "Theme: Smoke",
       keywords: ["sage", "dark"],
-      onRun: () => {
-        applyTheme("smoke");
-        currentTheme = "smoke";
-      },
+      onRun: () => setTheme("smoke"),
     },
     {
       id: "theme:amber",
       label: "Theme: Amber",
       keywords: ["paper", "warm"],
-      onRun: () => {
-        applyTheme("amber");
-        currentTheme = "amber";
-      },
+      onRun: () => setTheme("amber"),
     },
     {
       id: "theme:verdure",
       label: "Theme: Verdure",
       keywords: ["green", "herbal", "olive", "art nouveau", "botanical"],
-      onRun: () => {
-        applyTheme("verdure");
-        currentTheme = "verdure";
-      },
+      onRun: () => setTheme("verdure"),
     },
     {
       id: "appearance:system",
@@ -840,6 +862,7 @@
         wordCount={activeWordCount}
         charCount={activeCharCount}
         readingMin={activeReadingMin}
+        {todayAdded}
       />
     {/if}
   </main>
@@ -850,6 +873,14 @@
     </aside>
   {/if}
 </div>
+
+{#if ledger}
+  <WordsLedger rows={ledger} onClose={() => (ledger = null)} />
+{/if}
+
+{#if pickingTheme}
+  <ThemePicker onPick={setTheme} />
+{/if}
 
 <CommandPalette
   open={paletteMode !== "none"}

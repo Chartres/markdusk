@@ -42,9 +42,9 @@ tree.
 | One serif column | Prose in a column capped at 720 px, Source Serif 4 in Smoke and Crimson Pro in Amber, bundled (spec, 1 May 2026) | Bringhurst | none | live, pending review |
 | Focus mode | Paragraph dim and typewriter scroll (2f25c54, 4bb4be5) | iA Writer, named in `gap-analysis.md` | none | live, pending review |
 | It opens the file | No account, no cloud, no plugins; a double-click in Finder opens the `.md` (README) | Gruber | none | live, pending review |
-| Verdure | A third theme, the herbal Art Nouveau palette; in the released app, not in this repo | Grasset | none | live in v0.1.0, pending review |
-| Today's words | See proposal 1 | Trollope | none | proposed |
-| Verdure as the default | See proposal 2 | Grasset | none | proposed |
+| Verdure | A third theme, the herbal Art Nouveau palette (`src/lib/theme/verdure.css`, in git since #12, 9 Dec 2026) | Grasset | none | live in v0.1.0, pending review |
+| Today's words | "+412 today" in the status bar and a 30-day Words per Day panel (`src/lib/stores/words.ts`); option C | Trollope | none | built 9 Dec 2026 |
+| Pick a theme on first launch | Smoke, Amber and Verdure side by side, asked once, remembered (`src/lib/components/ThemePicker.svelte`); option C | Grasset | none | built 9 Dec 2026 |
 
 ### Proposal 1: Today's words
 
@@ -122,4 +122,6 @@ Constitution articles that bind it: VI, VIII.
 | 2026-06-10 | (his own ask) | Parity with the fast editors, plus his "poetic and herbal Art Nouveau" twist: the Verdure theme | vault memory `markdusk/pavol-signature-aesthetic.md` |
 | 2026-10-25 | soft-launch gate | Kill to maintain (parked, not archived) | product record |
 | 2026-12-08 | the drafted file | "founder cases and signatures look ok"; refine through divergence, taste, precedents and the constitution, then merge | Proposals stay proposed; the dropped list and the autosave gap added in that pass |
-| open | proposals 1 and 2, and review of the live moves | not yet reviewed | this draft |
+| 2026-12-09 | proposal 1 (card 16) | "That, plus a 30-day words ledger": option C | Per-day numbers only, no streak |
+| 2026-12-09 | proposal 2 (card 17) | "First launch shows all three, asks once": option C | Verdure's source was already in git (#12) |
+| open | review of the live moves | not yet reviewed | this draft |

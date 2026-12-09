@@ -5,9 +5,10 @@
     wordCount: number;
     charCount: number;
     readingMin: number;
+    todayAdded: number;
   }
 
-  let { path, dirty, wordCount, charCount, readingMin }: Props = $props();
+  let { path, dirty, wordCount, charCount, readingMin, todayAdded }: Props = $props();
   let showChars = $state(false);
 </script>
 
@@ -19,6 +20,7 @@
     {:else}
       {wordCount.toLocaleString()} words
     {/if}
+    {#if todayAdded > 0}· +{todayAdded.toLocaleString()} today{/if}
     · {readingMin} min read · ⌘⇧P palette · ⌘P files · ⌘⇧F focus
   </span>
 </footer>
