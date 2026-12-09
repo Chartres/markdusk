@@ -189,3 +189,76 @@ describe("founder case 12: the file changes on disk", () => {
     expect(disk.get("/repo/README.md")).toBe("v1 ab");
   });
 });
+
+describe("founder case 14: the window closes or the app quits within the autosave delay", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("writes the pending autosave without asking, then lets the window close", async () => {
+    const saver = vi.fn(async () => {});
+    const confirmClose = vi.fn(async () => "cancel" as const);
+    const tabs = createTabsStore({ saver, confirmClose });
+    tabs.loadFile("/notes/essay.md", "First line.");
+    tabs.update("First line.\nTyped just before ⌘Q.");
+    expect(await tabs.closeAll()).toBe(true);
+    expect(saver).toHaveBeenCalledWith("/notes/essay.md", "First line.\nTyped just before ⌘Q.");
+    expect(confirmClose).not.toHaveBeenCalled();
+  });
+
+  it("asks for an untitled tab with text; Cancel keeps the window open", async () => {
+    const saver = vi.fn(async () => {});
+    const confirmClose = vi.fn(async () => "cancel" as const);
+    const tabs = createTabsStore({ saver, confirmClose });
+    tabs.update("Words with no file yet.");
+    expect(await tabs.closeAll()).toBe(false);
+    expect(confirmClose).toHaveBeenCalledTimes(1);
+    expect(tabs.active.contents).toBe("Words with no file yet.");
+  });
+
+  it("Save on an untitled tab asks where; Don't Save lets the window close", async () => {
+    const saver = vi.fn(async () => {});
+    const pickSavePath = vi.fn(async () => "/notes/new.md");
+    const tabs = createTabsStore({ saver, confirmClose: async () => "save", pickSavePath });
+    tabs.update("Keep me.");
+    expect(await tabs.closeAll()).toBe(true);
+    expect(saver).toHaveBeenCalledWith("/notes/new.md", "Keep me.");
+
+    const tabs2 = createTabsStore({ saver: noopSaver, confirmClose: async () => "discard" });
+    tabs2.update("Throw me away.");
+    expect(await tabs2.closeAll()).toBe(true);
+  });
+
+  it("a clean window closes without asking or writing", async () => {
+    const saver = vi.fn(async () => {});
+    const confirmClose = vi.fn(async () => "cancel" as const);
+    const tabs = createTabsStore({ saver, confirmClose });
+    tabs.loadFile("/notes/essay.md", "Untouched.");
+    expect(await tabs.closeAll()).toBe(true);
+    expect(saver).not.toHaveBeenCalled();
+    expect(confirmClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("founder case 15: ⌘S on an untitled tab", () => {
+  it("opens the save panel and writes the words where the writer picks", async () => {
+    const saver = vi.fn(async () => {});
+    const pickSavePath = vi.fn(async () => "/notes/draft.md");
+    const tabs = createTabsStore({ saver, pickSavePath });
+    tabs.update("A new draft.");
+    await tabs.saveActiveNow();
+    expect(pickSavePath).toHaveBeenCalledTimes(1);
+    expect(saver).toHaveBeenCalledWith("/notes/draft.md", "A new draft.");
+    expect(tabs.active.path).toBe("/notes/draft.md");
+    expect(tabs.active.dirty).toBe(false);
+  });
+
+  it("a cancelled save panel writes nothing and keeps the words", async () => {
+    const saver = vi.fn(async () => {});
+    const tabs = createTabsStore({ saver, pickSavePath: async () => null });
+    tabs.update("A new draft.");
+    await tabs.saveActiveNow();
+    expect(saver).not.toHaveBeenCalled();
+    expect(tabs.active.contents).toBe("A new draft.");
+    expect(tabs.active.dirty).toBe(true);
+  });
+});

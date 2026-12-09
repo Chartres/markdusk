@@ -20,6 +20,8 @@ export interface TabsStore {
   loadFile(path: string, contents: string): string;
   setActive(id: string): void;
   close(id: string): Promise<void>;
+  /** Before the window closes or the app quits: writes pending autosaves, asks for what cannot be written. False means stay open. */
+  closeAll(): Promise<boolean>;
   update(next: string): void;
   saveActiveNow(): Promise<void>;
   checkDisk(): Promise<void>;
@@ -124,6 +126,19 @@ export function createTabsStore(deps: Deps): TabsStore {
     return true;
   };
 
+  /** Asks Save / Don't Save / Cancel for a dirty tab. True when the tab may go. */
+  const settle = async (id: string): Promise<boolean> => {
+    const tab = find(id);
+    // Design spec, Data flow: "⌘W → if dirty: prompt → close Tab → if last: new untitled".
+    if (!tab?.dirty) return true;
+    const choice = (await deps.confirmClose?.(tab)) ?? "cancel";
+    if (choice === "cancel") return false;
+    if (choice === "discard") return true;
+    const target = tab.path ? undefined : await deps.pickSavePath?.(tab);
+    if (!tab.path && !target) return false;
+    return flush(id, target ?? undefined);
+  };
+
   const scheduleFlush = (id: string) => {
     clearTimer(id);
     timers.set(
@@ -177,18 +192,7 @@ export function createTabsStore(deps: Deps): TabsStore {
       if (indexOf(id) >= 0) activeId = id;
     },
     async close(id) {
-      const tab = find(id);
-      if (!tab) return;
-      // Design spec, Data flow: "⌘W → if dirty: prompt → close Tab → if last: new untitled".
-      if (tab.dirty) {
-        const choice = (await deps.confirmClose?.(tab)) ?? "cancel";
-        if (choice === "cancel") return;
-        if (choice === "save") {
-          const target = tab.path ? undefined : await deps.pickSavePath?.(tab);
-          if (!tab.path && !target) return;
-          if (!(await flush(id, target ?? undefined))) return;
-        }
-      }
+      if (!find(id) || !(await settle(id))) return;
       const i = indexOf(id);
       if (i < 0) return;
       clearTimer(id);
@@ -206,7 +210,21 @@ export function createTabsStore(deps: Deps): TabsStore {
       list[i] = { ...tab, contents: next, dirty: true };
       scheduleFlush(tab.id);
     },
+    async closeAll() {
+      for (const tab of [...list]) {
+        // Autosave would have written a file-backed tab; write it now instead of losing the last 800 ms.
+        if (tab.path) await flush(tab.id);
+        if (!(await settle(tab.id))) return false;
+      }
+      return true;
+    },
     async saveActiveNow() {
+      const tab = find(activeId);
+      if (tab?.dirty && !tab.path) {
+        const target = await deps.pickSavePath?.(tab);
+        if (target) await flush(tab.id, target);
+        return;
+      }
       await flush(activeId);
     },
     // Design spec: "file change on disk → if not dirty: silent reload; if dirty: reload dialog".

@@ -4,6 +4,12 @@ use tauri::{
 };
 
 pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    // Not the predefined Quit: that terminates the process at once and drops the
+    // pending 800 ms autosave. This one closes the window, so the frontend's
+    // close handler saves (or asks) first; the app quits when the window is gone.
+    let quit = MenuItemBuilder::with_id("app:quit", "Quit Markdusk")
+        .accelerator("CmdOrCtrl+Q")
+        .build(app)?;
     let app_submenu = SubmenuBuilder::new(app, "Markdusk")
         .about(None)
         .separator()
@@ -13,7 +19,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&PredefinedMenuItem::hide_others(app, None)?)
         .item(&PredefinedMenuItem::show_all(app, None)?)
         .separator()
-        .quit()
+        .item(&quit)
         .build()?;
 
     let new_doc = MenuItemBuilder::with_id("file:new", "New")
@@ -186,8 +192,15 @@ pub fn install<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let app_clone = app.clone();
     app.on_menu_event(move |_app, event| {
         let id = event.id().as_ref();
-        if let Some(window) = app_clone.get_webview_window("main") {
-            let _ = window.emit("markdusk://menu", id);
+        match app_clone.get_webview_window("main") {
+            Some(window) if id == "app:quit" => {
+                let _ = window.close();
+            }
+            Some(window) => {
+                let _ = window.emit("markdusk://menu", id);
+            }
+            None if id == "app:quit" => app_clone.exit(0),
+            None => {}
         }
     });
     Ok(())

@@ -471,11 +471,19 @@
     document.addEventListener("keydown", onKey);
     const onFocus = () => void tabs.checkDisk();
     window.addEventListener("focus", onFocus);
+    // Red close button and ⌘Q (menu.rs routes Quit here): write what autosave has not yet,
+    // ask for untitled text. Tauri destroys the window, and the app quits, unless we prevent it.
+    const unlistenClose = import("@tauri-apps/api/window").then(({ getCurrentWindow }) =>
+      getCurrentWindow().onCloseRequested(async (e) => {
+        if (!(await tabs.closeAll())) e.preventDefault();
+      }),
+    );
 
     return () => {
       window.removeEventListener("focus", onFocus);
       void unlistenOpen.then((u) => u());
       void unlistenMenu.then((u) => u());
+      void unlistenClose.then((u) => u());
       view?.scrollDOM.removeEventListener("scroll", onScroll);
       document.removeEventListener("keydown", onKey);
       view?.destroy();
