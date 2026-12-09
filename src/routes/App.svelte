@@ -41,7 +41,8 @@
   import type { FileNode } from "$lib/ipc/types.gen";
   import { EditorSelection } from "@codemirror/state";
   import type { EditorView } from "@codemirror/view";
-  import { applyTheme, applyAppearance } from "$lib/theme/theme";
+  import { applyTheme, applyAppearance, savedTheme, saveTheme, type Theme } from "$lib/theme/theme";
+  import ThemePicker from "$lib/components/ThemePicker.svelte";
 
   let container: HTMLDivElement;
   const fileName = (t: Tab) => t.path?.split("/").pop() ?? "Untitled";
@@ -95,7 +96,17 @@
   let focusDimMode = $state<FocusDimMode>("paragraph");
   let lineNumsOn = $state(false);
   let softWrapOn = $state(true);
-  let currentTheme = $state<"smoke" | "amber" | "verdure">("smoke");
+  // First launch asks once (card 17, 9 Dec 2026); afterwards the saved choice applies.
+  const startTheme = savedTheme();
+  let currentTheme = $state<Theme>(startTheme ?? "smoke");
+  let pickingTheme = $state(startTheme === null);
+  applyTheme(startTheme ?? "smoke");
+  function setTheme(t: Theme) {
+    applyTheme(t);
+    currentTheme = t;
+    saveTheme(t);
+    pickingTheme = false;
+  }
   let paletteMode = $state<"none" | "commands" | "files" | "headings">("none");
 
   let view: EditorView | undefined;
@@ -331,16 +342,13 @@
           openLedger();
           break;
         case "theme:smoke":
-          applyTheme("smoke");
-          currentTheme = "smoke";
+          setTheme("smoke");
           break;
         case "theme:amber":
-          applyTheme("amber");
-          currentTheme = "amber";
+          setTheme("amber");
           break;
         case "theme:verdure":
-          applyTheme("verdure");
-          currentTheme = "verdure";
+          setTheme("verdure");
           break;
         case "export:html": {
           const { save } = await import("@tauri-apps/plugin-dialog");
@@ -638,28 +646,19 @@
       id: "theme:smoke",
       label: "Theme: Smoke",
       keywords: ["sage", "dark"],
-      onRun: () => {
-        applyTheme("smoke");
-        currentTheme = "smoke";
-      },
+      onRun: () => setTheme("smoke"),
     },
     {
       id: "theme:amber",
       label: "Theme: Amber",
       keywords: ["paper", "warm"],
-      onRun: () => {
-        applyTheme("amber");
-        currentTheme = "amber";
-      },
+      onRun: () => setTheme("amber"),
     },
     {
       id: "theme:verdure",
       label: "Theme: Verdure",
       keywords: ["green", "herbal", "olive", "art nouveau", "botanical"],
-      onRun: () => {
-        applyTheme("verdure");
-        currentTheme = "verdure";
-      },
+      onRun: () => setTheme("verdure"),
     },
     {
       id: "appearance:system",
@@ -877,6 +876,10 @@
 
 {#if ledger}
   <WordsLedger rows={ledger} onClose={() => (ledger = null)} />
+{/if}
+
+{#if pickingTheme}
+  <ThemePicker onPick={setTheme} />
 {/if}
 
 <CommandPalette
